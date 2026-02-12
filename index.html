@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Valentine Quiz Game 💖</title>
+
+    <style>
+        body {
+            text-align: center;
+            background: linear-gradient(135deg, #ff758c, #ff7eb3);
+            font-family: Arial, sans-serif;
+            height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+            color: white;
+        }
+
+        h1 { 
+            margin-top: 70px; 
+            font-size: 32px;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin: 8px;
+            font-size: 16px;
+            border-radius: 20px;
+            border: none;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        #yesBtn { 
+            background: red; 
+            color: white; 
+        }
+
+        #noBtn {
+            background: white;
+            color: red;
+            position: absolute;
+            left: 55%;
+            top: 60%;
+        }
+
+        .quiz-container {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .option-btn {
+            display: block;
+            margin: 10px auto;
+            width: 220px;
+            background: white;
+            color: red;
+            position: relative;
+        }
+
+        #feedback {
+            font-size: 25px;
+            margin-top: 15px;
+        }
+
+        /* 💋 Flying Kiss Animation */
+        .kiss {
+            position: fixed;
+            font-size: 50px;
+            left: 50%;
+            top: 60%;
+            transform: translateX(-50%);
+            animation: kissFly 1s ease-out forwards;
+            pointer-events: none;
+        }
+
+        @keyframes kissFly {
+            0% {
+                transform: translate(-50%, 0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(-50%, -250px) scale(2.2);
+                opacity: 0;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+<h1>Will You Be My Valentine, Arnold? 💕</h1>
+
+<button id="yesBtn">Yes 💖</button>
+<button id="noBtn">No 😜</button>
+
+<div id="feedback"></div>
+
+<div class="quiz-container" id="quiz">
+    <h2 id="question"></h2>
+    <div id="options"></div>
+</div>
+
+<script>
+
+let yesBtn = document.getElementById("yesBtn");
+let noBtn = document.getElementById("noBtn");
+let quiz = document.getElementById("quiz");
+let questionEl = document.getElementById("question");
+let optionsEl = document.getElementById("options");
+let feedback = document.getElementById("feedback");
+
+let questions = [
+    {
+        question: "When we met?",
+        options: ["Jan 12 2025", "Feb 14 2024", "Sept 21 2025", "Dec 20 2024"],
+        answer: "Sept 21 2025"
+    },
+    {
+        question: "How we met?",
+        options: ["At Carnival", "At Temple", "At beach", "On Instagram"],
+        answer: "On Instagram"
+    },
+    {
+        question: "Anniversary date of us?",
+        options: ["Oct 7", "Oct 9", "Oct 10", "Oct 21"],
+        answer: "Oct 7"
+    },
+    {
+        question: "Are you jealous when I am with boys?",
+        options: ["Yes 😌", "No 😏"],
+        answer: "Yes 😌"
+    }
+];
+
+let currentQuestion = 0;
+
+/* 💖 First Screen No Escape Messages */
+let escapeTexts = [
+    "No please 🥺",
+    "I love you 💖",
+    "I need you 😭",
+    "U love me I know 😌",
+    "Just be mine 💘",
+    "I will buy u KinderJoy for free 🍫"
+];
+
+let escapeIndex = 0;
+
+noBtn.addEventListener("mouseover", function() {
+
+    noBtn.innerText = escapeTexts[escapeIndex];
+    escapeIndex++;
+
+    if (escapeIndex >= escapeTexts.length) {
+        escapeIndex = 0;
+    }
+
+    let x = Math.random() * (window.innerWidth - 150);
+    let y = Math.random() * (window.innerHeight - 80);
+
+    noBtn.style.left = x + "px";
+    noBtn.style.top = y + "px";
+});
+
+/* 💋 Flying Kiss Function */
+function throwKiss() {
+    let kiss = document.createElement("div");
+    kiss.innerHTML = "💋";
+    kiss.classList.add("kiss");
+    document.body.appendChild(kiss);
+
+    setTimeout(() => {
+        kiss.remove();
+    }, 1000);
+}
+
+/* Start Quiz */
+yesBtn.addEventListener("click", function() {
+    yesBtn.style.display = "none";
+    noBtn.style.display = "none";
+    quiz.style.display = "block";
+    loadQuestion();
+});
+
+/* Load Questions */
+function loadQuestion() {
+
+    feedback.innerHTML = "";
+    let q = questions[currentQuestion];
+    questionEl.innerHTML = q.question;
+    optionsEl.innerHTML = "";
+
+    q.options.forEach(option => {
+
+        let btn = document.createElement("button");
+        btn.innerText = option;
+        btn.classList.add("option-btn");
+
+        // Escape wrong jealous answer
+        if (q.question.includes("jealous") && option === "No 😏") {
+            btn.addEventListener("mouseover", function() {
+                let x = Math.random() * 300;
+                let y = Math.random() * 100;
+                btn.style.position = "relative";
+                btn.style.left = x + "px";
+                btn.style.top = y + "px";
+            });
+        }
+
+        btn.addEventListener("click", function() {
+
+            if (option === q.answer) {
+
+                feedback.innerHTML = "Correct! 💖";
+                throwKiss();  // 💋 flies to user
+
+                setTimeout(() => {
+                    currentQuestion++;
+
+                    if (currentQuestion < questions.length) {
+                        loadQuestion();
+                    } else {
+                        quiz.innerHTML = "<h2>You passed everything, Arnold 😍💋</h2><h1>Happy Valentine’s Day 💖🎉</h1>";
+                        feedback.innerHTML = "";
+                    }
+
+                }, 1200);
+
+            } else {
+                alert("Wrong answer 😜 Try again!");
+            }
+        });
+
+        optionsEl.appendChild(btn);
+    });
+}
+
+</script>
+
+</body>
+</html>
